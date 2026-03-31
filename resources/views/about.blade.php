@@ -93,11 +93,10 @@
                     <h4 class="text-4xl font-black text-gray-900 mb-8 leading-tight">It started with a single <span class="text-brand-blue">village</span>.</h4>
                     <div class="prose prose-lg text-gray-600 font-medium leading-relaxed">
                         <p>
-                            Karabati Care Missions wasn't born in a boardroom. It was born on the dusty roads of Marsabit and the crowded streets of Nairobi's informal settlements.
+                            It started with a single vision in Keroka, Kisii County: to change the trajectory of vulnerable lives. Rev. Enoch Anyona founded Karabati Care Missions on a singular principle—the act of Karabati (restoration).
                         </p>
                         <p>
-                            We saw that the people of Kenya didn't need more promises; they needed **Karabati**—which in our context means fixing, restoring, and making things right. We started with one water tank, and today we are a network of hope.
-                        </p>
+                            We believe in fixing what is broken in our society, starting with the most precious among us. From our humble roots in Kisii, our mission has expanded its borders, welcoming children from every corner of the country into our family. We are no longer just a local initiative; we are a sanctuary of restoration for Kenya’s next generation.
                     </div>
                 </div>
             </div>
