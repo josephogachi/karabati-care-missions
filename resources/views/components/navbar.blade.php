@@ -46,10 +46,10 @@
             <!-- Desktop Menu -->
             <div class="hidden md:flex sm:items-center sm:space-x-8">
                 <a href="/" class="text-gray-700 hover:text-brand-blue font-semibold transition border-b-2 {{ request()->is('/') ? 'border-brand-blue' : 'border-transparent hover:border-brand-blue/30' }}">Home</a>
-                <a href="#about" class="text-gray-700 hover:text-brand-blue font-semibold transition border-b-2 border-transparent hover:border-brand-blue/30">About</a>
-                <a href="#projects" class="text-gray-700 hover:text-brand-blue font-semibold transition border-b-2 border-transparent hover:border-brand-blue/30">Projects</a>
-                <a href="#impact" class="text-gray-700 hover:text-brand-blue font-semibold transition border-b-2 border-transparent hover:border-brand-blue/30">Impact</a>
-                <a href="#contact" class="text-gray-700 hover:text-brand-blue font-semibold transition border-b-2 border-transparent hover:border-brand-blue/30">Contact</a>
+                <a href="about" class="text-gray-700 hover:text-brand-blue font-semibold transition border-b-2 border-transparent hover:border-brand-blue/30">About</a>
+                <a href="projects" class="text-gray-700 hover:text-brand-blue font-semibold transition border-b-2 border-transparent hover:border-brand-blue/30">Projects</a>
+                <a href="impact" class="text-gray-700 hover:text-brand-blue font-semibold transition border-b-2 border-transparent hover:border-brand-blue/30">Impact</a>
+                <a href="contact" class="text-gray-700 hover:text-brand-blue font-semibold transition border-b-2 border-transparent hover:border-brand-blue/30">Contact</a>
                 
                 <a href="#donate" class="bg-brand-red hover:bg-red-700 text-white px-8 py-3 rounded-md font-bold uppercase tracking-wider shadow-lg transition transform hover:-translate-y-0.5">
                     Donate Now

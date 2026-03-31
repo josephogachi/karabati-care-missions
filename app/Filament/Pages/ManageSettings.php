@@ -8,6 +8,8 @@ use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
 use Filament\Pages\Page;
 use Filament\Actions\Action;
@@ -26,33 +28,36 @@ class ManageSettings extends Page implements HasForms
     public ?array $data = [];
 
     public function mount(): void
-{
-    $settings = Setting::pluck('value', 'key')->all();
+    {
+        $settings = Setting::pluck('value', 'key')->all();
 
-    // Clean Hero Images (Must be a simple indexed array)
-    if (isset($settings['hero_images']) && !empty($settings['hero_images'])) {
-        $decoded = json_decode($settings['hero_images'], true);
-        $settings['hero_images'] = is_array($decoded) ? array_values($decoded) : [];
-    } else {
-        $settings['hero_images'] = [];
-    }
+        $cleanData = [
+            'site_name' => $settings['site_name'] ?? null,
+            'site_email' => $settings['site_email'] ?? null,
+            'site_phone' => $settings['site_phone'] ?? null,
+            'campaign_end_date' => $settings['campaign_end_date'] ?? null,
+        ];
 
-    // Clean Site Logo (Must be a STRING, absolutely NOT an array)
-    if (isset($settings['site_logo'])) {
-        $logo = $settings['site_logo'];
-        if (is_array($logo)) {
-            $logo = collect($logo)->flatten()->first();
-        }
-        // If it's a JSON string like '["path.png"]', strip the brackets and quotes
+        // Safely handle the logo
+        $logo = $settings['site_logo'] ?? null;
         if (is_string($logo) && str_starts_with($logo, '[')) {
             $decoded = json_decode($logo, true);
-            $logo = is_array($decoded) ? ($decoded[0] ?? null) : $logo;
+            $cleanData['site_logo'] = is_array($decoded) ? ($decoded[0] ?? null) : $logo;
+        } else {
+            $cleanData['site_logo'] = is_string($logo) ? $logo : null;
         }
-        $settings['site_logo'] = is_string($logo) ? $logo : null;
-    }
 
-    $this->form->fill($settings);
-}
+        // Safely handle the new Hero Slides Repeater
+        $heroSlides = $settings['hero_slides'] ?? null;
+        if (is_string($heroSlides)) {
+            $decoded = json_decode($heroSlides, true);
+            $cleanData['hero_slides'] = is_array($decoded) ? array_values($decoded) : [];
+        } else {
+            $cleanData['hero_slides'] = [];
+        }
+
+        $this->form->fill($cleanData);
+    }
 
     public function form(Form $form): Form
     {
@@ -60,60 +65,55 @@ class ManageSettings extends Page implements HasForms
             ->statePath('data')
             ->schema([
                 Section::make('Branding & Contact')
-                    ->description('Upload your logo and site identity details.')
                     ->schema([
                         FileUpload::make('site_logo')
                             ->image()
                             ->directory('branding')
                             ->columnSpanFull(),
-                        TextInput::make('site_name')
-                            ->placeholder('Karabati Care Missions'),
-                        TextInput::make('site_email')
-                            ->email()
-                            ->placeholder('info@karabaticare.org'),
-                        TextInput::make('site_phone')
-                            ->tel()
-                            ->placeholder('+254 700 000 000'),
+                        TextInput::make('site_name'),
+                        TextInput::make('site_email')->email(),
+                        TextInput::make('site_phone')->placeholder('+254 700 000 000'),
                     ])->columns(3),
 
-                Section::make('Hero Section Graphics')
-                    ->description('Configure the main visuals and sliding images.')
+                Section::make('Hero Slider Setup')
+                    ->description('Add and configure individual slides. You can mix images and videos.')
                     ->schema([
-                        Select::make('hero_media_type')
-                            ->options([
-                                'video' => 'Video (Background URL)',
-                                'image' => 'Image Slideshow',
-                            ])->live(),
-                        
-                        TextInput::make('hero_media_path')
-                            ->label('Hero Video URL')
-                            ->placeholder('e.g. https://example.com/video.mp4')
-                            ->visible(fn ($get) => $get('hero_media_type') === 'video'),
-                        
-                        FileUpload::make('hero_images')
-                            ->label('Hero Slide Images')
-                            ->image()
-                            ->multiple()
-                            ->reorderable()
-                            ->directory('hero')
-                            ->columnSpanFull()
-                            ->visible(fn ($get) => $get('hero_media_type') === 'image'),
-                            
-                        TextInput::make('hero_heading')
-                            ->label('Main Title')
+                        Repeater::make('hero_slides')
+                            ->label('Slides')
+                            ->schema([
+                                Select::make('media_type')
+                                    ->options([
+                                        'image' => 'Image Upload',
+                                        'video' => 'Video (URL)',
+                                    ])
+                                    ->default('image')
+                                    ->live(),
+                                FileUpload::make('image_path')
+                                    ->label('Slide Image')
+                                    ->image()
+                                    ->directory('hero')
+                                    ->visible(fn ($get) => $get('media_type') === 'image'),
+                                TextInput::make('video_url')
+                                    ->label('Video URL (e.g., MP4 link)')
+                                    ->visible(fn ($get) => $get('media_type') === 'video'),
+                                TextInput::make('heading')
+                                    ->label('Slide Heading (Optional)')
+                                    ->placeholder('Hope & Healing'),
+                                TextInput::make('subheading')
+                                    ->label('Slide Subheading (Optional)')
+                                    ->placeholder('Direct intervention for vulnerable communities.'),
+                                Toggle::make('show_buttons')
+                                    ->label('Show Donate & Project Buttons')
+                                    ->default(true),
+                            ])
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['heading'] ?? 'Unnamed Slide')
                             ->columnSpanFull(),
-                        TextInput::make('hero_subheading')
-                            ->label('Sub-headline')
-                            ->columnSpanFull(),
-                    ])->columns(2),
+                    ]),
 
-                Section::make('Urgent Campaign Settings')
-                    ->description('Manage the top-bar countdown timer.')
+                Section::make('Urgent Campaign')
                     ->schema([
-                        DateTimePicker::make('campaign_end_date')
-                            ->label('Campaign Countdown End')
-                            ->native(false)
-                            ->suffixIcon('heroicon-m-calendar-days'),
+                        DateTimePicker::make('campaign_end_date')->native(false),
                     ]),
             ]);
     }
@@ -128,24 +128,24 @@ class ManageSettings extends Page implements HasForms
         ];
     }
 
-   public function save(): void
-{
-    foreach ($this->data as $key => $value) {
-        $processedValue = $value;
+    public function save(): void
+    {
+        $state = $this->form->getState();
 
-        if ($key === 'hero_images' && is_array($value)) {
-            $processedValue = json_encode(array_values($value));
-        } elseif ($key === 'site_logo' && is_array($value)) {
-            // Pick only the first string path from the array
-            $processedValue = collect($value)->flatten()->first();
+        foreach ($state as $key => $value) {
+            // Encode the repeater array securely
+            if ($key === 'hero_slides') {
+                $value = is_array($value) ? json_encode(array_values($value)) : json_encode([]);
+            } elseif (is_array($value)) {
+                $value = collect($value)->flatten()->first();
+            }
+
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $value]
+            );
         }
 
-        Setting::updateOrCreate(
-            ['key' => $key],
-            ['value' => $processedValue]
-        );
+        Notification::make()->title('Settings saved successfully!')->success()->send();
     }
-
-    Notification::make()->title('Settings saved!')->success()->send();
-}
 }

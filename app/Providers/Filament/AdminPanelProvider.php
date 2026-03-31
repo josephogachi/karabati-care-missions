@@ -22,15 +22,17 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-       return $panel
-    ->default()
-    ->id('admin')
-    ->path('admin')
-    ->login()
-    ->brandName('Karabati Care')
-    ->colors([
-        'primary' => Color::Blue, // Changed from Amber to Blue
-    ])
+        return $panel
+            ->default()
+            ->id('admin')
+            ->path('admin')
+            ->login()
+            ->brandName('Karabati Care')
+            // Using your primary brand blue for the dashboard accent
+            ->colors([
+                'primary' => Color::Blue, 
+            ])
+            // Standard Filament Discovery
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([

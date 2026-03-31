@@ -10,12 +10,19 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('news', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
-    }
+{
+    Schema::create('news', function (Blueprint $table) {
+        $table->id();
+        $table->string('title'); // <--- Make sure this is here!
+        $table->string('slug')->unique();
+        $table->string('image')->nullable();
+        $table->text('excerpt');
+        $table->longText('content');
+        $table->boolean('is_published')->default(true);
+        $table->timestamp('published_at')->nullable();
+        $table->timestamps();
+    });
+}
 
     /**
      * Reverse the migrations.
