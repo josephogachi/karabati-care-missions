@@ -45,7 +45,7 @@
                             <div>
                                 <h4 class="text-brand-green text-[10px] font-black uppercase tracking-widest mb-2">Digital</h4>
                                 <p class="text-sm font-medium opacity-90">info@karabati-care.org</p>
-                                <p class="text-sm font-medium opacity-90">+254 (0) 700 000 000</p>
+                                <p class="text-sm font-medium opacity-90">+254 725577 274</p>
                             </div>
                         </div>
                     </div>

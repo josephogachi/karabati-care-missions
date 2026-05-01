@@ -111,30 +111,38 @@
             </div>
         </div>
     </section>
-
-    {{-- 4. The "Where we Work" Map Mockup --}}
+{{-- 4. The "Where we Work" Map Mockup --}}
     <section class="py-24 bg-white">
         <div class="max-w-7xl mx-auto px-4 flex flex-col lg:flex-row items-center gap-16">
             <div class="lg:w-1/2">
-                <img src="{{ asset('images/kenya-map-impact.jpg') }}" alt="Impact Map" class="w-full h-auto opacity-80 grayscale hover:grayscale-0 transition-all duration-700">
+                <img src="{{ asset('images/kenya-map-impact.jpg') }}" alt="Impact Map" class="w-full h-auto opacity-80 grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl rounded-2xl">
             </div>
             <div class="lg:w-1/2">
-                <h3 class="text-4xl font-black text-gray-900 mb-6 uppercase">Our Growing <span class="text-brand-blue">Footprint</span></h3>
-                <p class="text-gray-600 mb-8 leading-relaxed">
-                    Currently concentrated in the <strong>Marsabit County</strong> and <strong>Nairobi Environs</strong>, our goal is to scale our "Direct-Delivery" model to all 47 counties in Kenya.
+                <h3 class="text-4xl font-black text-gray-900 mb-6 uppercase tracking-tight">Our Growing <span class="text-blue-600">Footprint</span></h3>
+                <p class="text-gray-600 mb-8 leading-relaxed text-lg">
+                    What began as <strong>Rev. Enoch Anyona’s</strong> vision for the vulnerable children of <strong>Keroka</strong> has evolved into a movement of restoration. From our heartbeat in Kisii County, we have expanded our reach to admit and empower young lives from across the nation.
                 </p>
-                <ul class="space-y-4">
-                    <li class="flex items-start gap-3">
-                        <div class="mt-1 w-2 h-2 bg-brand-red rounded-full"></div>
-                        <span class="text-sm font-bold text-gray-700 uppercase">Marsabit: Boreholes & Primary Relief</span>
+                <ul class="space-y-6">
+                    <li class="flex items-start gap-4">
+                        <div class="mt-1 w-3 h-3 bg-red-600 rounded-full shadow-[0_0_10px_rgba(220,38,38,0.5)]"></div>
+                        <div>
+                            <span class="block text-sm font-black text-gray-900 uppercase tracking-widest">Keroka, Kisii: The Foundation</span>
+                            <p class="text-sm text-gray-500 mt-1">Our birthplace and core sanctuary for vulnerable local children.</p>
+                        </div>
                     </li>
-                    <li class="flex items-start gap-3">
-                        <div class="mt-1 w-2 h-2 bg-brand-blue rounded-full"></div>
-                        <span class="text-sm font-bold text-gray-700 uppercase">Nairobi: Education & Youth Mentorship</span>
+                    <li class="flex items-start gap-4">
+                        <div class="mt-1 w-3 h-3 bg-amber-500 rounded-full shadow-[0_0_10px_rgba(245,158,11,0.5)]"></div>
+                        <div>
+                            <span class="block text-sm font-black text-gray-900 uppercase tracking-widest">Kisii County: Regional Impact</span>
+                            <p class="text-sm text-gray-500 mt-1">Expanding our care to reach every sub-county within the region.</p>
+                        </div>
                     </li>
-                    <li class="flex items-start gap-3">
-                        <div class="mt-1 w-2 h-2 bg-brand-green rounded-full"></div>
-                        <span class="text-sm font-bold text-gray-700 uppercase">Kajiado: Seasonal Food Distribution</span>
+                    <li class="flex items-start gap-4">
+                        <div class="mt-1 w-3 h-3 bg-blue-600 rounded-full shadow-[0_0_10px_rgba(37,99,235,0.5)]"></div>
+                        <div>
+                            <span class="block text-sm font-black text-gray-900 uppercase tracking-widest">National: A Network of Hope</span>
+                            <p class="text-sm text-gray-500 mt-1">Admitting children from across Kenya into our restoration program.</p>
+                        </div>
                     </li>
                 </ul>
             </div>

@@ -1,15 +1,11 @@
 <x-public-layout>
 @php
-    // 1. Grab the Repeater data
     $rawSlides = $site_settings['hero_slides'] ?? '[]';
-    
-    // 2. Decode it safely
     $slidesArray = is_string($rawSlides) ? json_decode($rawSlides, true) : $rawSlides;
     if (is_string($slidesArray)) { 
         $slidesArray = json_decode($slidesArray, true); 
     }
     
-    // 3. Format perfectly for Blade
     $finalSlides = [];
     if (is_array($slidesArray)) {
         foreach($slidesArray as $slide) {
@@ -33,148 +29,115 @@
     }
 @endphp
 
-<!-- 1. HERO SECTION -->
-<section id="hero-slider-section" class="relative w-full h-[80vh] min-h-[650px] overflow-hidden bg-gray-900 border-b-4 border-brand-red">
+<section id="hero-slider-section" class="relative w-full bg-black border-b-4 border-brand-red overflow-hidden" style="padding-top: 56.25%;">
     
-    <div class="absolute inset-0 z-0">
-        
-        <!-- Generate Slides -->
+    <div class="absolute inset-0 w-full h-full">
         @foreach($finalSlides as $index => $item)
-            <div class="hero-slide absolute inset-0 flex items-center justify-start w-full h-full transition-opacity duration-1000 ease-in-out"
-                 style="opacity: {{ $index === 0 ? '1' : '0' }}; z-index: {{ $index === 0 ? '10' : '0' }};">
+            <div class="hero-slide absolute inset-0 flex items-center justify-center w-full h-full transition-opacity duration-1000 ease-in-out"
+                 style="opacity: {{ $index === 0 ? '1' : '0' }}; z-index: {{ $index === 0 ? '20' : '10' }};">
                  
-                <!-- Background Media -->
-                <div class="absolute inset-0 z-0 bg-gray-900">
+                <div class="absolute inset-0 z-0 bg-black">
                     @if($item['type'] === 'video' && !empty($item['bg']))
-                        <video autoplay loop muted playsinline class="w-full h-full object-cover">
+                        <video autoplay loop muted playsinline class="w-full h-full object-contain">
                             <source src="{{ $item['bg'] }}" type="video/mp4">
                         </video>
                     @elseif(!empty($item['bg']))
-                        <img src="{{ $item['bg'] }}" alt="Hero Graphic" class="w-full h-full object-cover">
+                        <img src="{{ $item['bg'] }}" alt="Hero Graphic" class="w-full h-full object-contain">
                     @endif
                 </div>
 
-                <!-- Dark Gradient Overlay -->
-                <div class="absolute inset-0 z-10 bg-gradient-to-r from-black/80 via-black/40 to-transparent pointer-events-none"></div>
+                <div class="absolute inset-0 z-10 bg-black/40 pointer-events-none"></div>
 
-                <!-- Text & Buttons -->
-                <div class="relative z-20 h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-start w-full">
-                    <div class="max-w-xl slide-content transform transition-all duration-1000 {{ $index === 0 ? 'translate-y-0 opacity-100 delay-300' : 'translate-y-8 opacity-0' }}">
+                <div class="relative z-30 h-full w-full flex items-center justify-center px-4 sm:px-10">
+                    <div class="max-w-4xl text-center slide-content transition-all duration-1000 {{ $index === 0 ? 'opacity-100' : 'opacity-0' }}">
                         
                         @if(!empty($item['heading']))
-                            <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white mb-3 leading-tight drop-shadow-md">
+                            <h1 class="text-white font-extrabold uppercase tracking-tight leading-none
+                                       text-lg sm:text-3xl md:text-5xl lg:text-6xl drop-shadow-2xl">
                                 {{ $item['heading'] }}
                             </h1>
                         @endif
 
                         @if(!empty($item['subheading']))
-                            <p class="text-lg sm:text-xl text-gray-200 mb-8 drop-shadow font-medium max-w-lg">
+                            <p class="mt-2 md:mt-4 text-gray-100 font-medium drop-shadow-lg
+                                      text-[10px] sm:text-base md:text-xl max-w-2xl mx-auto line-clamp-2 md:line-clamp-none">
                                 {{ $item['subheading'] }}
                             </p>
                         @endif
 
                         @if($item['show_buttons'])
-                            <div class="flex flex-wrap gap-3">
-                                <a href="#donate" class="bg-brand-red hover:bg-red-700 text-white px-8 py-3 rounded text-sm font-bold uppercase tracking-wider shadow-lg transition transform hover:-translate-y-0.5">
-                                    Donate Now
-                                </a>
-                                <a href="#projects" class="bg-black/30 hover:bg-black/50 backdrop-blur-sm border border-white/40 text-white px-8 py-3 rounded text-sm font-bold uppercase tracking-wider transition">
-                                    View Projects
+                            <div class="mt-3 md:mt-8 flex justify-center gap-2 md:gap-4">
+                               <a href="{{ url('/#donate') }}" 
+           class="bg-brand-red hover:bg-red-700 text-white font-bold py-2 px-5 md:py-4 md:px-10 rounded shadow-2xl text-[10px] md:text-base uppercase tracking-widest transition transform hover:-translate-y-1">
+            Donate Now
+        </a>
+                                <a href="{{ url('/projects') }}" class="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white border border-white font-bold py-1.5 px-4 md:py-3 md:px-8 rounded text-[10px] md:text-sm uppercase tracking-wider">
+                                    Projects
                                 </a>
                             </div>
                         @endif
-
                     </div>
                 </div>
             </div>
         @endforeach
 
-        <!-- Slide Indicator Dots -->
         @if(count($finalSlides) > 1)
-            <div class="absolute bottom-8 left-0 right-0 z-50 flex justify-center space-x-3">
+            <div class="absolute bottom-2 md:bottom-6 left-0 right-0 z-40 flex justify-center space-x-2">
                 @foreach($finalSlides as $index => $item)
                     <button type="button" 
                             onclick="goToSlide({{ $index }})"
-                            class="hero-dot h-3 rounded-full transition-all duration-500 shadow-md cursor-pointer {{ $index === 0 ? 'bg-brand-red w-8' : 'bg-white/50 w-3 hover:bg-white' }}"></button>
+                            class="hero-dot h-1 md:h-2 rounded-full transition-all duration-500 {{ $index === 0 ? 'bg-brand-red w-4 md:w-8' : 'bg-white/50 w-2 md:w-4' }}"></button>
                 @endforeach
             </div>
         @endif
     </div>
 </section>
 
-<!-- Bulletproof Vanilla JS Slider Logic -->
 <script>
-    let currentSlideIndex = 0;
-    let heroSliderInterval;
-    const slides = document.querySelectorAll('.hero-slide');
-    const dots = document.querySelectorAll('.hero-dot');
-    const contents = document.querySelectorAll('.slide-content');
+    let currentSlide = 0;
+    let slideTimer;
+    const allSlides = document.querySelectorAll('.hero-slide');
+    const allDots = document.querySelectorAll('.hero-dot');
+    const allText = document.querySelectorAll('.slide-content');
 
-    function showHeroSlide(index) {
-        if (slides.length === 0) return;
-
-        // Reset all slides
-        slides.forEach((slide, i) => {
-            slide.style.opacity = '0';
-            slide.style.zIndex = '0';
-            
-            // Reset text animations
-            if(contents[i]) {
-                contents[i].classList.remove('translate-y-0', 'opacity-100', 'delay-300');
-                contents[i].classList.add('translate-y-8', 'opacity-0');
-            }
-            
-            // Reset dots
-            if(dots[i]) {
-                dots[i].className = 'hero-dot h-3 w-3 bg-white/50 hover:bg-white rounded-full transition-all duration-500 shadow-md cursor-pointer';
-            }
+    function switchSlide(index) {
+        if (!allSlides.length) return;
+        
+        allSlides.forEach((s, i) => {
+            s.style.opacity = '0';
+            s.style.zIndex = '10';
+            if(allDots[i]) allDots[i].className = 'hero-dot h-1 md:h-2 w-2 md:w-4 bg-white/50 rounded-full transition-all duration-500';
+            if(allText[i]) allText[i].style.opacity = '0';
         });
 
-        // Activate target slide
-        slides[index].style.opacity = '1';
-        slides[index].style.zIndex = '10';
+        allSlides[index].style.opacity = '1';
+        allSlides[index].style.zIndex = '20';
+        if(allDots[index]) allDots[index].className = 'hero-dot h-1 md:h-2 w-4 md:w-8 bg-brand-red rounded-full transition-all duration-500';
+        if(allText[index]) allText[index].style.opacity = '1';
         
-        // Animate target text
-        if(contents[index]) {
-            setTimeout(() => {
-                contents[index].classList.remove('translate-y-8', 'opacity-0');
-                contents[index].classList.add('translate-y-0', 'opacity-100');
-            }, 100);
-        }
-
-        // Activate target dot
-        if(dots[index]) {
-            dots[index].className = 'hero-dot h-3 w-8 bg-brand-red rounded-full transition-all duration-500 shadow-md cursor-pointer';
-        }
-
-        currentSlideIndex = index;
+        currentSlide = index;
     }
 
     function goToSlide(index) {
-        clearInterval(heroSliderInterval); // Pause auto-play when clicked
-        showHeroSlide(index);
-        startHeroSlider(); // Restart auto-play
+        clearInterval(slideTimer);
+        switchSlide(index);
+        startAutoplay();
     }
 
-    function startHeroSlider() {
-        if (slides.length > 1) {
-            heroSliderInterval = setInterval(() => {
-                let nextSlide = (currentSlideIndex + 1) % slides.length;
-                showHeroSlide(nextSlide);
-            }, 6000); // 6 seconds per slide
+    function startAutoplay() {
+        if (allSlides.length > 1) {
+            slideTimer = setInterval(() => {
+                switchSlide((currentSlide + 1) % allSlides.length);
+            }, 5000);
         }
     }
 
-    // Initialize when page loads
     document.addEventListener('DOMContentLoaded', () => {
-        if (slides.length > 0) {
-            startHeroSlider();
-        }
+        if(allSlides.length > 0) startAutoplay();
     });
 </script>
 
-    <!-- 2. WHO WE ARE -->
-<section class="pt-12 pb-0 bg-orange-50 relative overflow-hidden border-b border-gray-100">
+   <section class="pt-12 pb-0 bg-orange-50 relative overflow-hidden border-b border-gray-100">
     {{-- Subtle pattern overlay --}}
     <div class="absolute inset-0 opacity-5" style="background-image: url('data:image/svg+xml,%3Csvg width=\'40\' height=\'40\' viewBox=\'0 0 40 40\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2V0h2v20h2v2H20v-1.5zM0 20h2v20H0V20zm4 0h2v20H4V20zm4 0h2v20H8V20zm4 0h2v20h-2V20zm4 0h2v20h-2V20zm4 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2z\' fill=\'%23000000\' fill-rule=\'evenodd\'/%3E%3C/svg%3E');"></div>
     
@@ -185,16 +148,17 @@
             <div class="py-12 lg:py-20"> 
                 <div class="flex items-center space-x-2 mb-4">
                     <div class="w-8 h-1 bg-brand-red"></div>
-                    <h2 class="text-brand-red font-bold tracking-widest uppercase text-sm">Mission & Vision</h2>
+                    <h2 class="text-brand-red font-bold tracking-widest uppercase text-sm">Who We Are</h2>
                 </div>
                 <h3 class="text-4xl sm:text-5xl font-extrabold text-gray-900 mb-6 leading-tight">
-                    Rooted in <span class="text-brand-green">Africa</span>, Driven by Compassion.
+                    Born out of tears, ashes, and <span class="text-brand-blue">faith.</span>
                 </h3>
-                <p class="text-lg text-gray-700 mb-8 leading-relaxed max-w-lg">
-                    Karabati Care Missions is dedicated to transforming lives through direct, culturally resonant intervention. Our vision is a community where every vulnerable individual has access to quality homecare, clean resources, and unwavering support.
+                <p class="text-lg text-gray-700 mb-8 leading-relaxed max-w-lg space-y-4">
+                    <span class="block mb-4">Karabati Mission Care Africa was founded in the wake of crisis to rescue orphans, protect widows, and restore broken families who had nowhere else to turn.</span>
+                    <span class="block">Guided by Christ's compassion, our mission is to provide shelter, education, and spiritual empowerment. We envision a future where no one is left behind—where every vulnerable life is embraced with dignity and given the opportunity to discover their God-given potential.</span>
                 </p>
                 <a href="/about" class="inline-flex items-center text-brand-blue font-bold text-lg hover:text-blue-800 transition group">
-                    Discover Our Cause 
+                    Read Our Full Story 
                     <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
                 </a>
             </div>
@@ -203,7 +167,7 @@
             <div class="relative flex justify-center lg:justify-end items-end h-[350px] sm:h-[450px] lg:h-full">
                 <img src="{{ asset('images/kids-hanging.png') }}" 
                      alt="Karabati Children" 
-                     class="relative z-20 w-auto h-full max-h-[110%] lg:max-h-[115%] object-contain pointer-events-none mb-[-41px]">
+                     class="relative z-20 w-auto h-full max-h-[110%] lg:max-h-[115%] object-contain pointer-events-none mb-[-0px]">
                 
                 {{-- Glow effect centered on mobile, right-aligned on desktop --}}
                 <div class="absolute bottom-0 right-1/2 translate-x-1/2 lg:right-0 lg:translate-x-0 w-64 h-64 bg-brand-green/5 rounded-full blur-3xl -z-10"></div>
@@ -215,64 +179,74 @@
     <div class="h-2 w-full bg-gradient-to-r from-brand-green via-brand-red to-brand-blue absolute bottom-0 z-30"></div>
 </section>
 
-    <!-- 3. IMPACT SECTION -->
-    <section class="py-24 relative bg-gray-900 border-t-8 border-brand-green overflow-hidden">
-    
-        <div class="absolute inset-0 z-0">
-            <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1920&q=80" alt="Impact Background" class="w-full h-full object-cover opacity-30 mix-blend-luminosity">
-            <div class="absolute inset-0 bg-gradient-to-b from-gray-900 via-gray-900/90 to-black"></div>
+
+
+ <section id="our-story" class="py-24 bg-white border-t border-gray-100">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-12">
+            <div class="flex items-center space-x-4 mb-4">
+                <span class="w-12 h-1 bg-brand-red"></span>
+                <h2 class="text-brand-red font-bold tracking-widest uppercase text-sm">Our Story</h2>
+            </div>
+            <h3 class="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 tracking-tight leading-tight">
+                Karabati Mission Care Africa was born out of tears, ashes, and faith.
+            </h3>
         </div>
 
-        <div class="absolute inset-0 z-0 opacity-10 pointer-events-none" style="background-image: url('data:image/svg+xml,%3Csvg width=\\'60\\' height=\\'60\\' viewBox=\\'0 0 60 60\\' xmlns=\\'http://www.w3.org/2000/svg\\'%3E%3Cg fill=\\'none\\' fill-rule=\\'evenodd\\'%3E%3Cg fill=\\'%23ffffff\\' fill-opacity=\\'1\\'%3E%3Cpath d=\\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
-
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div class="mb-16">
-                <h2 class="text-brand-green font-bold tracking-widest uppercase text-sm mb-3 flex justify-center items-center">
-                    <span class="w-8 h-1 bg-brand-green mr-3"></span> Accountability <span class="w-8 h-1 bg-brand-green ml-3"></span>
-                </h2>
-                <h3 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight">Transparency & Impact</h3>
-            </div>
+        <div class="prose prose-lg md:prose-xl text-gray-700 max-w-none space-y-6 leading-relaxed">
+            <p>
+                In 2007, Kenya was torn apart by post-election violence. Families in the tea plantations were slaughtered; homes were set ablaze, leaving parents and children consumed by fire. In one night, countless children became orphans, staring at a world that had stolen their safety and love.
+            </p>
             
-            <div class="bg-gray-900/80 backdrop-blur-lg rounded-3xl border border-gray-700 shadow-2xl overflow-hidden relative">
-                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand-green via-brand-blue to-brand-red"></div>
-                
-                <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-700">
-                    
-                    <div x-data="{ count: 0, target: 15420 }" x-intersect.once="let i = setInterval(() => { count += Math.ceil(target/50); if(count >= target) { count = target; clearInterval(i); } }, 30)" class="p-10 relative group hover:bg-white/5 transition duration-500">
-                        <div class="flex justify-center mb-6 text-brand-green">
-                            <svg class="w-12 h-12 opacity-80 group-hover:scale-110 transition duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                        </div>
-                        <div class="text-5xl lg:text-6xl font-black mb-2 text-white"><span x-text="count.toLocaleString()"></span>+</div>
-                        <div class="text-lg font-semibold text-gray-400 uppercase tracking-wide">Lives Touched</div>
-                    </div>
-
-                    <div x-data="{ count: 0, target: 45 }" x-intersect.once="let i = setInterval(() => { count += 1; if(count >= target) { count = target; clearInterval(i); } }, 40)" class="p-10 relative group hover:bg-white/5 transition duration-500">
-                        <div class="flex justify-center mb-6 text-brand-blue">
-                            <svg class="w-12 h-12 opacity-80 group-hover:scale-110 transition duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                        </div>
-                        <div class="text-5xl lg:text-6xl font-black mb-2 text-white"><span x-text="count"></span></div>
-                        <div class="text-lg font-semibold text-gray-400 uppercase tracking-wide">Active Projects</div>
-                    </div>
-
-                    <div x-data="{ count: 0, target: 100 }" x-intersect.once="let i = setInterval(() => { count += 2; if(count >= target) { count = target; clearInterval(i); } }, 30)" class="p-10 relative group hover:bg-white/5 transition duration-500">
-                        <div class="flex justify-center mb-6 text-brand-red">
-                            <svg class="w-12 h-12 opacity-80 group-hover:scale-110 transition duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                        </div>
-                        <div class="text-5xl lg:text-6xl font-black mb-2 text-white"><span x-text="count"></span>%</div>
-                        <div class="text-lg font-semibold text-gray-400 uppercase tracking-wide">Public Transparency</div>
-                    </div>
-
-                </div>
-            </div>
+            <p>
+                As the HIV/AIDS pandemic spread, more families collapsed under its weight. Mothers and fathers were taken, leaving behind total orphans with no one to care for them. Many of these children ran into the streets, searching for food, shelter, and hope, only to find hunger and rejection.
+            </p>
             
-            <div class="mt-12">
-                <a href="/reports" class="inline-flex items-center text-gray-300 hover:text-white border border-gray-600 hover:border-white px-8 py-3 rounded-full text-sm font-bold uppercase tracking-wider transition group">
-                    <svg class="w-5 h-5 mr-3 text-gray-400 group-hover:text-white transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                    Download Impact Statistics
-                </a>
-            </div>
+            <p>
+                The suffering did not end there. Land disputes robbed children of their inheritance, chasing them from the only homes they had ever known. With nowhere to go, they joined the growing number of street children, vulnerable to abuse, exploitation, and despair.
+            </p>
+            
+            <p>
+                And in the shadows of this brokenness, young girls faced unspeakable pain. Defiled, raped, and stripped of their innocence, they carried wounds no child should ever bear. Their cries echoed in silence, their dignity stolen, their futures shattered. Yet even in their brokenness, we saw the face of Christ calling us to act.
+            </p>
+            
+            <p>
+                It was in this darkness that Karabati Mission Care Africa was born. We could not stand by as children cried themselves to sleep on empty stomachs, as widows wept with no one to comfort them, as young girls carried scars of sexual abuse, and as families crumbled under grief. We chose to be the hands and heart of Christ offering shelter, food, education, love, and protection to those the world had forgotten.
+            </p>
+            
+            <p>
+                Every child we embrace carries a story of pain, but also a spark of hope. Every widow we support reminds us that God’s love restores broken hearts. Every girl we protect testifies that dignity can be restored, and every community we serve proves that light can shine even in the deepest night.
+            </p>
+            
+            <blockquote class="border-l-4 border-brand-green pl-6 md:pl-10 py-6 my-12 bg-slate-50 rounded-r-2xl">
+                <p class="text-2xl md:text-3xl italic text-gray-900 font-medium leading-relaxed m-0">
+                    “The Lord is close to the brokenhearted and saves those who are crushed in spirit.”
+                </p>
+                <span class="text-sm font-bold text-brand-green uppercase tracking-widest mt-4 block">
+                    (Psalm 34:18)
+                </span>
+            </blockquote>
+            
+            <p>
+                This is not just our story, it is a cry for compassion. When you support Karabati Mission Care Africa, you are not giving charity; you are giving life. You are wiping tears, protecting innocence, filling empty plates, restoring dignity, and rewriting the future of children who would otherwise be lost to the streets.
+            </p>
+            
+            <p>
+                We invite you to stand with us. Let your compassion move from your heart into your hands. Together, we can turn sorrow into joy, ashes into beauty, and despair into hope.
+            </p>
         </div>
-    </section>
+
+        <div class="mt-14 border-t border-gray-100 pt-10">
+            <a href="{{ url('/donate') }}" class="inline-flex items-center justify-center bg-gray-900 hover:bg-brand-red text-white px-12 py-5 rounded-full font-bold uppercase tracking-widest text-sm transition-colors duration-300 shadow-xl hover:shadow-2xl">
+                Stand With Us Today
+                <svg class="w-5 h-5 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </a>
+        </div>
+
+    </div>
+</section>
+
 
 @php
     // Define the exact filenames in your public/images folder
@@ -434,78 +408,6 @@
             $projects = \App\Models\Project::where('is_active', true)->latest()->take(3)->get();
         }
     @endphp
-
-    <!-- 5. ACTIVE PROJECTS SECTION -->
-    <section id="projects" class="py-24 relative bg-slate-50 border-t border-gray-200 overflow-hidden">
-        
-        <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(#00bcf2 1px, transparent 1px); background-size: 32px 32px;"></div>
-        
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="text-center mb-16 max-w-2xl mx-auto">
-                <div class="flex items-center justify-center space-x-4 mb-3">
-                    <span class="w-12 h-1 bg-brand-green rounded-full"></span>
-                    <h2 class="text-brand-green font-black tracking-widest uppercase text-sm">Our Work</h2>
-                    <span class="w-12 h-1 bg-brand-green rounded-full"></span>
-                </div>
-                <h3 class="text-4xl md:text-5xl font-extrabold text-gray-900 tracking-tight mb-4">Projects & Real Stories</h3>
-                <p class="text-lg text-gray-600">See exactly where your contributions go. Every project below is actively managed and updated by our field teams.</p>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-                @foreach($projects as $project)
-                    <div class="group relative bg-white rounded-2xl shadow-sm hover:shadow-2xl transition-all duration-500 overflow-hidden border border-gray-100 flex flex-col h-full transform hover:-translate-y-2">
-                        
-                        <div class="relative h-64 overflow-hidden">
-                            <div class="absolute inset-0 bg-brand-blue/10 group-hover:bg-transparent transition duration-500 z-10"></div>
-                            
-                            @php 
-                                $imagePath = str_starts_with($project->image, 'http') 
-                                    ? $project->image 
-                                    : asset('storage/' . $project->image);
-                            @endphp
-
-                            <img src="{{ $imagePath }}" 
-                                 alt="{{ $project->title }}" 
-                                 class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700 ease-in-out">
-                            
-                            <div class="absolute top-4 left-4 z-20">
-                                <span class="bg-white/90 backdrop-blur-sm text-brand-green text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-sm border border-white/50 flex items-center">
-                                    <span class="w-2 h-2 rounded-full bg-brand-green animate-pulse mr-2"></span> Active
-                                </span>
-                            </div>
-                        </div>
-                        
-                        <div class="p-8 flex-1 flex flex-col relative bg-white">
-                            <h4 class="text-2xl font-bold text-gray-900 mb-3 group-hover:text-brand-blue transition-colors duration-300">
-                                {{ $project->title }}
-                            </h4>
-                            <p class="text-gray-600 mb-8 flex-1 leading-relaxed">
-                                {{ $project->excerpt }}
-                            </p>
-                            
-                            <div class="mt-auto pt-6 border-t border-gray-100">
-                                <a href="/projects/{{ $project->slug }}" class="inline-flex items-center justify-between w-full group/btn">
-                                    <span class="text-brand-blue font-bold uppercase tracking-wider text-sm border-b-2 border-transparent group-hover/btn:border-brand-blue transition-all duration-300">
-                                        Read More & Support
-                                    </span>
-                                    <span class="w-10 h-10 rounded-full bg-blue-50 text-brand-blue flex items-center justify-center group-hover/btn:bg-brand-blue group-hover/btn:text-white transition-colors duration-300 shadow-sm">
-                                        <svg class="w-5 h-5 transform group-hover/btn:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                                    </span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-            
-            <div class="text-center mt-16">
-                <a href="/projects" class="inline-flex items-center justify-center bg-gray-900 hover:bg-brand-blue text-white px-8 py-4 rounded-full font-bold uppercase tracking-wider shadow-lg transition-all duration-300 transform hover:-translate-y-1 group">
-                    View All Initiatives
-                    <svg class="w-5 h-5 ml-3 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                </a>
-            </div>
-        </div>
-    </section>
 
     <!-- 6. VOLUNTEER & PARTNERSHIP BANNER -->
    <section class="py-24 bg-white relative overflow-hidden">
