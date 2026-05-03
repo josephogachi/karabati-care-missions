@@ -43,13 +43,34 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
+     * The "booted" method of the model.
+     * This acts as a bodyguard for database actions.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function ($user) {
+            // ---> PUT YOUR ACTUAL DEVELOPER EMAIL HERE <---
+            $developerEmail = 'your.email@example.com'; 
+            
+            $isTargetDeveloper = $user->email === $developerEmail;
+            $isCurrentUserDeveloper = auth()->check() && auth()->user()->email === $developerEmail;
+
+            // If someone tries to delete the developer, and they are NOT the developer, block it.
+            if ($isTargetDeveloper && !$isCurrentUserDeveloper) {
+                throw new \Exception('Access Denied: Only the master developer can delete this account.');
+            }
+        });
+    }
+
+    /**
      * Determine if the user can access the Filament admin panel.
      */
- public function canAccessPanel(Panel $panel): bool
-{
-    // This will now work because your role is 'developer' in the DB
-    return in_array($this->role, ['developer', 'admin', 'manager']);
-}
+    public function canAccessPanel(Panel $panel): bool
+    {
+        // This will now work because your role is 'developer' in the DB
+        return in_array($this->role, ['developer', 'admin', 'manager']);
+    }
+
     /**
      * Role Helper Methods
      */

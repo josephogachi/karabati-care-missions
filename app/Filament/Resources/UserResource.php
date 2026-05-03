@@ -46,7 +46,7 @@ class UserResource extends Resource
 
                         Forms\Components\Select::make('role')
                             ->options([
-                                'developer' => 'Developer (System Access)',
+                                // 'developer' role removed so it cannot be assigned to anyone else!
                                 'admin'     => 'Administrator (Full Control)',
                                 'manager'   => 'Content Manager (Blogs/Projects)',
                             ])
@@ -105,7 +105,19 @@ class UserResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                
+                // Protected Delete Action
+                Tables\Actions\DeleteAction::make()
+                    ->hidden(function ($record) {
+                        // ---> PUT YOUR ACTUAL DEVELOPER EMAIL HERE <---
+                        $developerEmail = 'your.email@example.com'; 
+                        
+                        $isTargetDeveloper = $record->email === $developerEmail;
+                        $isCurrentUserDeveloper = auth()->user()->email === $developerEmail;
+                        
+                        // Hide the button IF the row belongs to the developer AND the logged-in user is NOT the developer
+                        return $isTargetDeveloper && !$isCurrentUserDeveloper;
+                    }),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
